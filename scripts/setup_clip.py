@@ -147,6 +147,16 @@ def convert_hf_pytorch_bin_to_npz(bin_path: Path, out_npz: Path) -> int:
     return written_count
 
 
+def _is_valid_http_url(url: str) -> bool:
+    u = url.strip()
+    return (
+        u.startswith(("http://", "https://"))
+        and "<" not in u
+        and ">" not in u
+        and " " not in u
+    )
+
+
 def ensure_clip_assets(warm_cache: bool = False) -> Path:
     CLIP_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -165,10 +175,23 @@ def ensure_clip_assets(warm_cache: bool = False) -> Path:
             print(f"Copying persisted weights {candidate} -> {weights_path}")
             shutil.copy2(candidate, weights_path)
 
-    # 2. Optional direct NPZ URL (e.g. GitHub Release asset)
+    # 2. Optional direct NPZ URL (e.g. GitHub Release asset) — ignore placeholders or unreachable URLs
     weights_url = os.environ.get("CLIP_WEIGHTS_URL", "").strip()
-    if (not weights_path.exists() or weights_path.stat().st_size < MIN_WEIGHTS_BYTES) and weights_url:
-        _download_file(weights_url, weights_path)
+    if not weights_path.exists() or weights_path.stat().st_size < MIN_WEIGHTS_BYTES:
+        if weights_url:
+            if _is_valid_http_url(weights_url):
+                try:
+                    _download_file(weights_url, weights_path)
+                except Exception as exc:
+                    print(
+                        f"Warning: failed downloading CLIP_WEIGHTS_URL ({exc}); "
+                        "falling back to automatic HuggingFace conversion."
+                    )
+            else:
+                print(
+                    f"Ignoring placeholder/invalid CLIP_WEIGHTS_URL={weights_url!r}; "
+                    "falling back to automatic HuggingFace conversion."
+                )
 
     # 3. Automatic zero-config fallback: fetch HuggingFace pytorch_model.bin & convert cleanly with pure NumPy
     if not weights_path.exists() or weights_path.stat().st_size < MIN_WEIGHTS_BYTES:
