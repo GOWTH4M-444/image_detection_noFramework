@@ -222,11 +222,10 @@ python scripts/generate_readme_assets.py
 
 ## Deploying to Render
 
-### Important Notes Before Pushing to GitHub & Render
+### Zero-Config Automatic Weights + Sizing Notes
 
-1. **CLIP Weights (`clip_vit_b32.npz` — `303.25 MB`):** GitHub rejects standard pushes containing files over `100 MB`.
-   - **Recommended:** Keep `checkpoints/clip/clip_vit_b32.npz` ignored in `.gitignore`, upload `clip_vit_b32.npz` once as a GitHub Release asset (or S3/R2/Hugging Face file URL), and set **`CLIP_WEIGHTS_URL`** in Render's Environment Variables. During build, [`scripts/setup_clip.py`](scripts/setup_clip.py) automatically streams it directly to disk and builds `default_labels_cache.npz`.
-   - **Alternative:** Track `checkpoints/clip/clip_vit_b32.npz` using **Git LFS** (after removing it from `.gitignore`).
+1. **Zero-Config Pure-Python CLIP Bootstrap (`scripts/setup_clip.py`):** GitHub rejects standard pushes containing `clip_vit_b32.npz` (`303.25 MB`). During Render's build command (`python scripts/setup_clip.py --warm-cache`), [`scripts/setup_clip.py`](scripts/setup_clip.py) **automatically** fetches `openai/clip-vit-base-patch32` (`pytorch_model.bin`) and converts all **398 tensors** directly into `checkpoints/clip/clip_vit_b32.npz` using pure Python + NumPy (zero `torch`, zero manual Release upload needed), then warms `default_labels_cache.npz`.
+   - *(Optional Faster Mirror)* Set `CLIP_WEIGHTS_URL=<direct-url-to-clip_vit_b32.npz>` in Render Environment Variables to skip conversion on build, or attach a Render Persistent Disk with `CLIP_PERSIST_DIR=/var/data/clip`.
 2. **Memory & Worker Concurrency Sizing:** Measured live FastAPI + `PureNumpyCLIP` memory working set is **`~566 MB`** (`565.9 MB` RSS).
    - Render `free` and `starter` tiers are capped at **`512 MB` RAM**, which risks OOM crashes under image uploads.
    - Use **`1c-2g` (`standard`, `1 vCPU · 2 GB RAM`)** with **`WEB_CONCURRENCY=1`** so Uvicorn runs a single worker with ample headroom.
@@ -251,14 +250,11 @@ services:
         value: 3.12.8
       - key: WEB_CONCURRENCY
         value: "1"
-      - key: CLIP_WEIGHTS_URL
-        sync: false
 ```
 
-1. Push the repository to GitHub/GitLab.
-2. In the **Render Dashboard**, click **New + → Blueprint** and select your repository.
-3. When prompted for `CLIP_WEIGHTS_URL`, paste the direct download URL to `clip_vit_b32.npz` (skip if using Git LFS).
-4. Click **Apply** — Render builds, verifies `checkpoints/clip/`, warms the 84-class cache, starts Uvicorn on `$PORT`, and marks the service live after `GET /api/state` returns `200 OK`.
+1. Push the repository to GitHub (`git push -u origin main`).
+2. In the **Render Dashboard**, click **New + → Blueprint** and select `GOWTH4M-444/image_detection_noFramework`.
+3. Click **Apply** — Render installs deps, bootstraps & verifies `checkpoints/clip/`, warms the 84-class cache, starts Uvicorn on `$PORT`, and marks the service live once `GET /api/state` returns `200 OK`.
 
 ---
 
@@ -274,18 +270,17 @@ If creating a Web Service manually in the Render Dashboard (**New + → Web Serv
 | **Start Command** | `uvicorn app:app --host 0.0.0.0 --port $PORT` |
 | **Health Check Path** | `/api/state` |
 
-Add these **Environment Variables** in Render's **Environment** tab:
+Recommended **Environment Variables** in Render's **Environment** tab:
 
 ```env
-PYTHON_VERSION=3.12.8
 WEB_CONCURRENCY=1
-CLIP_WEIGHTS_URL=https://github.com/GOWTH4M-444/image_detection_noFramework/releases/download/v1.0.0/clip_vit_b32.npz
 ```
 
-*(Optional Persistent Disk)* If you attach a Render Persistent Disk at `/var/data` to preserve custom trained projects or cached CLIP weights across deploys, also set:
+*(Optional)* If using a Render Persistent Disk mounted at `/var/data`, or a pre-uploaded `clip_vit_b32.npz` Release asset:
 
 ```env
 CLIP_PERSIST_DIR=/var/data/clip
+CLIP_WEIGHTS_URL=https://github.com/GOWTH4M-444/image_detection_noFramework/releases/download/v1.0.0/clip_vit_b32.npz
 ```
 
 ---

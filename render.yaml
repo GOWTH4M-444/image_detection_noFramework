@@ -14,5 +14,3 @@ services:
         value: 3.12.8
       - key: WEB_CONCURRENCY
         value: "1"
-      - key: CLIP_WEIGHTS_URL
-        sync: false
