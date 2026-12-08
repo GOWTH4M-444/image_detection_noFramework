@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Image Detection Neural Network · Pure Math</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">∑</div>
+      <div>
+        <h1>Custom Image Recognition AI</h1>
+        <p class="subtitle">Pure-NumPy CLIP ViT-B/32 Open-Vocab Vision + Custom Pure-Math Detector · Zero ML Frameworks</p>
+      </div>
+    </div>
+
+    <nav class="mode-nav" aria-label="Workspace views">
+      <button class="nav-pill active" data-view="analyze">Detect</button>
+      <button class="nav-pill" data-view="custom">
+        Teach Custom Class
+        <span class="pill-count hidden" id="custom-count-pill">0</span>
+      </button>
+      <button class="nav-pill" data-view="inspect" id="nav-inspect-btn">
+        Inspect Math
+        <span class="pill-dot" id="inspect-ready-dot"></span>
+      </button>
+      <button class="nav-pill" data-view="lab">Verify Calculus</button>
+    </nav>
+
+    <div class="status-cluster">
+      <span class="badge" id="model-status-badge">Loading...</span>
+      <span class="badge badge-muted" id="param-count-badge">— params</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: SIMPLE FIRST UPLOAD & LIVE DETECTOR ==================== -->
+    <section id="view-analyze" class="view active">
+      <div class="analyzer-grid">
+        <div class="card input-card">
+          <div class="card-header">
+            <h2>1. Choose Image Source</h2>
+            <div class="seg-tabs" role="tablist">
+              <button class="seg-btn active" data-input-tab="upload">Upload</button>
+              <button class="seg-btn" data-input-tab="camera">Camera</button>
+              <button class="seg-btn" data-input-tab="samples">Demo</button>
+              <button class="seg-btn" data-input-tab="draw">Sketch</button>
+            </div>
+          </div>
+
+          <!-- Upload Tab (Single or Batch) -->
+          <div class="input-pane active" id="pane-upload">
+            <label class="dropzone" id="dropzone" for="file-input">
+              <input type="file" id="file-input" accept="image/*" multiple hidden />
+              <div class="drop-icon">↑</div>
+              <strong>Drop photo(s) here or click to upload</strong>
+              <span class="muted">Upload 1 photo to detect immediately, or multiple photos for batch testing</span>
+            </label>
+          </div>
+
+          <!-- Live Camera Tab -->
+          <div class="input-pane" id="pane-camera">
+            <div class="camera-wrap">
+              <video id="webcam-video" autoplay playsinline muted></video>
+              <canvas id="webcam-capture-canvas" width="224" height="224" hidden></canvas>
+              <div class="camera-placeholder" id="camera-placeholder">
+                <span class="muted small">Camera off — click Start Camera to capture or run live detection</span>
+              </div>
+            </div>
+            <div class="camera-controls">
+              <button class="btn-ghost btn-sm" id="start-camera-btn">Start Camera</button>
+              <button class="btn-primary btn-sm" id="capture-camera-btn" disabled>Capture &amp; Detect</button>
+              <label class="chip-toggle">
+                <input type="checkbox" id="live-camera-toggle" disabled />
+                <span>Live Auto</span>
+              </label>
+            </div>
+            <div class="muted small" id="camera-status"></div>
+          </div>
+
+          <!-- Demo Photos Tab -->
+          <div class="input-pane" id="pane-samples">
+            <div class="pane-toolbar">
+              <span class="muted">Real high-res demo photographs</span>
+            </div>
+            <div class="sample-grid" id="sample-grid"></div>
+          </div>
+
+          <!-- Sketch Tab -->
+          <div class="input-pane" id="pane-draw">
+            <div class="draw-wrap">
+              <canvas id="draw-canvas" width="256" height="256"></canvas>
+              <div class="draw-controls">
+                <div class="control-row">
+                  <span class="muted">Backdrop:</span>
+                  <div class="preset-btns">
+                    <button class="btn-ghost btn-xs" data-bg="grass">Grass</button>
+                    <button class="btn-ghost btn-xs" data-bg="road">Road</button>
+                    <button class="btn-ghost btn-xs" data-bg="water">Water</button>
+                    <button class="btn-ghost btn-xs" data-bg="sky">Dark</button>
+                  </div>
+                </div>
+                <div class="control-row">
+                  <span class="muted">Color:</span>
+                  <div class="swatches" id="color-swatches"></div>
+                </div>
+                <div class="control-row">
+                  <label class="muted" for="brush-size">Brush:</label>
+                  <input type="range" id="brush-size" min="4" max="28" value="12" />
+                  <button class="btn-ghost btn-xs" id="clear-canvas-btn">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recognition Mode + NMS Toggle -->
+          <div class="mode-selector-bar">
+            <div class="seg-tabs">
+              <button class="mode-opt active" data-detect-mode="auto">Auto</button>
+              <button class="mode-opt" data-detect-mode="general">Open-Vocab</button>
+              <button class="mode-opt" data-detect-mode="custom" id="custom-mode-btn" disabled>My Custom</button>
+            </div>
+            <label class="chip-toggle" title="Scan 7×7 spatial regions + Non-Maximum Suppression">
+              <input type="checkbox" id="toggle-multi-object" checked />
+              <span>Multi-Object NMS</span>
+            </label>
+          </div>
+
+          <div class="prompt-labels-bar">
+            <input type="text" id="custom-labels-input" placeholder="Optional labels (e.g. white bird, dog, cat, branch) — blank uses 84 classes" />
+          </div>
+
+          <div class="active-input-bar">
+            <div class="active-thumb-wrap">
+              <img id="active-preview-img" alt="Selected input preview" />
+              <div class="active-meta-col">
+                <div class="active-title" id="active-input-label">Upload an image above</div>
+                <div class="muted small" id="active-input-meta">Ready for 224×224 forward pass</div>
+              </div>
+            </div>
+            <button class="btn-primary" id="analyze-btn">
+              <span>Detect &amp; Explain</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="card result-card">
+          <div id="result-empty" class="empty-state">
+            <div class="empty-pulse"></div>
+            <h3>Ready for Any Photo</h3>
+            <p class="muted">
+              Upload one or more photos, use your live camera, or try a demo photo. Recognizes
+              <strong>1,000 real-world classes</strong> immediately or your own trained custom classes.
+            </p>
+          </div>
+
+          <div id="result-content" class="result-content hidden">
+            <div class="card-header">
+              <div class="result-title-cluster">
+                <h2>2. Detection Result</h2>
+                <span class="badge badge-muted" id="res-mode-badge">General Vision</span>
+              </div>
+              <div class="toggle-group">
+                <label class="chip-toggle">
+                  <input type="checkbox" id="toggle-saliency" />
+                  <span>CAM Heatmap</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="ood-banner" class="ood-banner hidden">
+              <div>
+                <strong>Low Confidence / Unfamiliar Object</strong>
+                <span class="small" id="ood-detail-text"></span>
+              </div>
+              <button class="btn-accent btn-sm" id="teach-from-result-btn">+ Teach Custom Class</button>
+            </div>
+
+            <div class="result-top">
+              <div class="stage-box">
+                <img id="res-image" alt="Analyzed 224x224 image" />
+                <img id="res-saliency" class="saliency-overlay hidden" alt="Class activation map" />
+                <svg id="res-overlay-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <g id="multi-boxes-group"></g>
+                </svg>
+                <div class="bbox-readout" id="bbox-readout">cx: — cy: — w: — h: —</div>
+              </div>
+
+              <div class="summary-col">
+                <div class="prediction-hero">
+                  <div class="hero-top-meta">
+                    <span class="label-kicker">Primary Object</span>
+                    <span class="muted small" id="sim-readout">Similarity: —</span>
+                  </div>
+                  <div class="hero-row">
+                    <span class="hero-class" id="res-class">—</span>
+                    <span class="hero-conf" id="res-confidence">0%</span>
+                  </div>
+                </div>
+
+                <!-- Detected Regions List (NMS) -->
+                <div class="detections-strip hidden" id="detections-strip"></div>
+
+                <div class="prob-bars" id="prob-bars"></div>
+
+                <div class="explanation-box">
+                  <div class="exp-header">
+                    <span class="label-kicker">Natural-Language Explanation</span>
+                  </div>
+                  <p class="explanation-text" id="res-explanation"></p>
+                  <div class="token-chips" id="res-token-chips"></div>
+                </div>
+
+                <!-- Nearest Matched Training Photos (Custom Mode) -->
+                <div class="nearest-box hidden" id="nearest-matches-box">
+                  <span class="label-kicker">Closest Uploaded Training Matches</span>
+                  <div class="nearest-grid" id="nearest-matches-grid"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Batch Test Results Strip (when multiple files uploaded) -->
+            <div class="batch-strip hidden" id="batch-results-strip">
+              <div class="exp-header">
+                <span class="label-kicker">Batch Upload Detections</span>
+                <span class="muted small" id="batch-summary-text"></span>
+              </div>
+              <div class="batch-grid" id="batch-grid"></div>
+            </div>
+
+            <div class="reveal-banner">
+              <div class="reveal-text-col">
+                <strong>Inspect the math or teach custom categories</strong>
+                <span class="muted small">View 7×7 filters, multi-scale maps, 128D fingerprints, or save your own custom detector.</span>
+              </div>
+              <div class="reveal-actions">
+                <button class="btn-ghost btn-sm" id="send-to-custom-btn">+ Teach as Custom Sample</button>
+                <button class="btn-accent btn-sm" id="open-math-btn">Inspect Neural Math →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TEACH CUSTOM DETECTION CLASSES ==================== -->
+    <section id="view-custom" class="view">
+      <div class="custom-studio-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="pipe-tag">Custom Image Upload Studio · 5-Crop Augmentation</span>
+              <h2>Upload, Draw Detection Box &amp; Label</h2>
+            </div>
+            <label class="btn-ghost btn-sm upload-btn-label" for="custom-files-input">
+              <input type="file" id="custom-files-input" accept="image/*" multiple hidden />
+              + Upload Photos
+            </label>
+          </div>
+
+          <div class="annotator-layout">
+            <div>
+              <div class="annotator-canvas-wrap" id="annotator-wrap">
+                <img id="annotator-img" alt="Upload an image to annotate" />
+                <svg id="annotator-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <rect id="annotator-rect" class="bbox-pred" x="20" y="20" width="60" height="60" rx="1.5" />
+                </svg>
+              </div>
+              <div class="annotator-hint muted small">
+                Drag on the photo to box the object—we automatically extract 5 crop views around your box.
+              </div>
+              <div class="annotator-btn-row">
+                <button class="btn-ghost btn-xs" id="auto-fit-box-btn">✦ Auto-Fit Box</button>
+                <button class="btn-ghost btn-xs" id="use-detect-img-btn">Use Detect Tab Image</button>
+              </div>
+            </div>
+
+            <div class="annotator-form">
+              <label>
+                <span>Custom Class Label (type any name)</span>
+                <input type="text" id="custom-class-input" placeholder="e.g. white_bird, coffee_mug, watch" value="" />
+              </label>
+
+              <div class="class-quick-pills" id="custom-class-pills"></div>
+
+              <div class="box-coords-grid">
+                <label><span>cx</span><input type="number" id="custom-cx" value="0.50" min="0.05" max="0.95" step="0.02" /></label>
+                <label><span>cy</span><input type="number" id="custom-cy" value="0.50" min="0.05" max="0.95" step="0.02" /></label>
+                <label><span>w</span><input type="number" id="custom-w" value="0.50" min="0.10" max="0.98" step="0.02" /></label>
+                <label><span>h</span><input type="number" id="custom-h" value="0.50" min="0.10" max="0.98" step="0.02" /></label>
+              </div>
+
+              <label>
+                <span>Description Caption</span>
+                <input type="text" id="custom-caption-input" placeholder="Auto-generated or custom description..." />
+              </label>
+
+              <div class="annotator-actions">
+                <button class="btn-ghost btn-sm" id="suggest-caption-btn">Auto-Describe</button>
+                <button class="btn-primary btn-sm" id="add-custom-sample-btn">+ Add to Custom Dataset</button>
+              </div>
+              <div class="muted small" id="custom-add-feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="pipe-tag">Saved Projects &amp; Pure-Math Training</span>
+              <h3>Custom Dataset &amp; Detector</h3>
+            </div>
+            <button class="btn-primary btn-sm" id="train-custom-btn">Train Custom Detector</button>
+          </div>
+
+          <!-- Project Save / Load Bar -->
+          <div class="project-bar">
+            <input type="text" id="project-name-input" placeholder="Project name (e.g. birds)" value="my_detector" />
+            <button class="btn-ghost btn-xs" id="save-project-btn">Save</button>
+            <select id="saved-projects-select"></select>
+            <button class="btn-ghost btn-xs" id="load-project-btn">Load</button>
+            <button class="btn-danger btn-xs" id="clear-project-btn">Clear</button>
+          </div>
+
+          <div class="hyperparams-bar compact-hp">
+            <label>
+              <span>Optimizer</span>
+              <select id="custom-opt-select">
+                <option value="adam" selected>Adam</option>
+                <option value="momentum">SGD + Momentum</option>
+                <option value="sgd">Vanilla SGD</option>
+              </select>
+            </label>
+            <label>
+              <span>Epochs</span>
+              <input type="number" id="custom-epochs" value="60" min="10" max="150" />
+            </label>
+            <label>
+              <span>LR</span>
+              <input type="number" id="custom-lr" value="0.005" step="0.001" min="0.0005" max="0.05" />
+            </label>
+          </div>
+
+          <div class="custom-queue-grid" id="custom-queue-grid">
+            <div class="muted small center-cell">No custom images added yet. Upload photos on the left to build your detector.</div>
+          </div>
+
+          <div id="custom-train-progress" class="custom-progress-box hidden">
+            <div class="chart-head">
+              <strong id="custom-train-status">Training...</strong>
+              <span class="muted small" id="custom-train-metrics"></span>
+            </div>
+            <svg id="custom-loss-chart" class="mini-chart" viewBox="0 0 360 100"></svg>
+          </div>
+
+          <!-- Confusion Matrix & Evaluation -->
+          <div id="custom-eval-box" class="custom-progress-box hidden">
+            <div class="chart-head">
+              <strong>Evaluation &amp; Confusion Matrix</strong>
+              <span class="muted small" id="custom-eval-summary"></span>
+            </div>
+            <div class="table-scroll" id="confusion-matrix-wrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DYNAMIC GLASS-BOX MATH INSPECTOR ==================== -->
+    <section id="view-inspect" class="view">
+      <div id="inspect-empty" class="card empty-banner">
+        <h3>Detect an image first</h3>
+        <p class="muted">Upload or pick a photo in Detect to inspect live 224×224 RGB channels, 7×7 filters, CAM spatial maps, and fingerprints.</p>
+        <button class="btn-primary" id="back-to-analyze-btn">Go to Detect</button>
+      </div>
+
+      <div id="inspect-content" class="hidden">
+        <div class="card pipeline-card">
+          <div class="card-header">
+            <h2>Pure-Math Forward &amp; CAM Localization Pipeline</h2>
+            <span class="muted small">Click any stage to inspect live tensors, threshold biases, and weights</span>
+          </div>
+          <div class="pipeline-ribbon" id="pipeline-ribbon">
+            <button class="pipe-node active" data-stage="stage1">
+              <span class="pipe-tag">Stage 1</span>
+              <strong>224×224 RGB</strong>
+              <span class="muted small">Normalized Grid</span>
+            </button>
+            <span class="pipe-arrow">→</span>
+            <button class="pipe-node" data-stage="conv1">
+              <span class="pipe-tag">Stage 2</span>
+              <strong>Patch Conv</strong>
+              <span class="muted small">32×32 → 7×7 Grid</span>
+            </button>
+            <span class="pipe-arrow">→</span>
+            <button class="pipe-node" data-stage="conv2">
+              <span class="pipe-tag">Stage 2</span>
+              <strong>ViT Blocks</strong>
+              <span class="muted small">12 Transformer Layers</span>
+            </button>
+            <span class="pipe-arrow">→</span>
+            <button class="pipe-node" data-stage="fingerprint">
+              <span class="pipe-tag">Stage 2</span>
+              <strong>Fingerprint</strong>
+              <span class="muted small">128D Vector</span>
+            </button>
+            <span class="pipe-arrow">→</span>
+            <button class="pipe-node" data-stage="heads">
+              <span class="pipe-tag">Stage 3</span>
+              <strong>CAM &amp; Heads</strong>
+              <span class="muted small">Class · Box · RNN</span>
+            </button>
+            <span class="pipe-arrow">→</span>
+            <button class="pipe-node" data-stage="weights">
+              <span class="pipe-tag">Parameters</span>
+              <strong>Trainable Weights</strong>
+              <span class="muted small">Pure-Math Heads</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stage-detail-wrap">
+          <div class="card stage-panel active" id="stage-panel-stage1">
+            <div class="card-header">
+              <h3>Stage 1: 224×224 Spatial &amp; Color Standardization</h3>
+              <code class="formula-pill">x_norm = (x / 255.0 - mean) / std</code>
+            </div>
+            <div class="rgb-grid" id="rgb-channels-grid"></div>
+          </div>
+
+          <div class="card stage-panel" id="stage-panel-conv1">
+            <div class="card-header">
+              <h3>Stage 2: Pure-NumPy Stem Conv1 (7×7 RGB Kernels &amp; 112×112 Feature Maps)</h3>
+              <code class="formula-pill">Y = ReLU(im2col(X) · Wᵀ + b)</code>
+            </div>
+            <div class="filter-grid" id="conv1-grid"></div>
+          </div>
+
+          <div class="card stage-panel" id="stage-panel-conv2">
+            <div class="card-header">
+              <h3>Stage 2: Multi-Scale Residual Feature Hierarchy (Stage 1 → Stage 4)</h3>
+              <code class="formula-pill">56×56 → 28×28 → 14×14 → 7×7</code>
+            </div>
+            <div class="stages-grid" id="stages-grid"></div>
+          </div>
+
+          <div class="card stage-panel" id="stage-panel-fingerprint">
+            <div class="card-header">
+              <h3>Stage 2 Output: Visual Fingerprint Spectrum</h3>
+              <span class="badge" id="fp-active-badge">0 / 128 positive</span>
+            </div>
+            <div class="fp-spectrum" id="fp-spectrum"></div>
+          </div>
+
+          <div class="card stage-panel" id="stage-panel-heads">
+            <div class="card-header">
+              <h3>Stage 3: Class Activation Map (CAM) &amp; Word Generation Trace</h3>
+              <code class="formula-pill">CAM(y,x) = Σ_c w_c · F_c(y,x)</code>
+            </div>
+            <div class="heads-inspect-grid">
+              <div class="subcard">
+                <h4>224×224 Input vs CAM Localization Heatmap</h4>
+                <div class="saliency-compare">
+                  <div>
+                    <span class="muted small">224×224 Photo</span>
+                    <img id="insp-std-img" alt="Standardized input" />
+                  </div>
+                  <div>
+                    <span class="muted small">CAM Heatmap</span>
+                    <img id="insp-sal-img" alt="CAM heatmap" />
+                  </div>
+                </div>
+              </div>
+              <div class="subcard">
+                <h4>Explanation Word Trace</h4>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Step</th>
+                        <th>Input Token</th>
+                        <th>Predicted</th>
+                        <th>Prob</th>
+                        <th>Top Candidates</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rnn-trace-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card stage-panel" id="stage-panel-weights">
+            <div class="card-header">
+              <h3>Trainable Pure-Math Head Weights &amp; Threshold Biases</h3>
+              <span class="muted small">Live statistics across the trainable classification, localization, and RNN BPTT tensors</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Layer</th>
+                    <th>Tensor</th>
+                    <th>Shape</th>
+                    <th>Count</th>
+                    <th>Mean</th>
+                    <th>Std</th>
+                    <th>Min / Max</th>
+                  </tr>
+                </thead>
+                <tbody id="layer-stats-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: VERIFY CALCULUS ==================== -->
+    <section id="view-lab" class="view">
+      <div class="lab-verify-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="pipe-tag">Stage 5 · Calculus Proof</span>
+              <h3>Numerical Slope Verification (ε = 10⁻⁵)</h3>
+            </div>
+            <button class="btn-primary btn-sm" id="run-grad-check-btn">Run Gradient Check</button>
+          </div>
+          <p class="muted small">Perturbs random weights across the pure-math Projection, Classification, BBox, and Recurrent BPTT layers by ±0.00001 and verifies analytical gradients match finite differences.</p>
+          <div id="grad-check-summary" class="verify-banner hidden"></div>
+          <div class="table-scroll max-h-240">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Analytical ∂L/∂W</th>
+                  <th>Numerical Slope</th>
+                  <th>Rel Error</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="grad-check-body">
+                <tr><td colspan="5" class="muted center-cell">Click "Run Gradient Check" to verify calculus.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="pipe-tag">Stage 5 · Sanity Check</span>
+              <h3>Single-Sample Memorization Test</h3>
+            </div>
+            <button class="btn-primary btn-sm" id="run-overfit-btn">Memorize 1 Photo</button>
+          </div>
+          <p class="muted small">Trains a freshly initialized pure-math multi-task head repeatedly on 1 photo to verify total loss drops near zero and class, box, and caption memorize cleanly.</p>
+          <div id="overfit-result" class="overfit-result hidden">
+            <div class="overfit-top">
+              <img id="overfit-img" alt="Memorized sample" />
+              <div class="overfit-metrics">
+                <div><span class="muted small">Loss:</span> <strong id="overfit-loss-span">—</strong></div>
+                <div><span class="muted small">IoU:</span> <strong id="overfit-iou-span">—</strong></div>
+                <div><span class="muted small">Class Match:</span> <strong id="overfit-cls-span">—</strong></div>
+                <div class="small"><span class="muted">Target:</span> <span id="overfit-gt-cap">—</span></div>
+                <div class="small"><span class="muted">Output:</span> <strong id="overfit-pred-cap">—</strong></div>
+              </div>
+            </div>
+            <svg id="overfit-chart" class="mini-chart" viewBox="0 0 360 110"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>

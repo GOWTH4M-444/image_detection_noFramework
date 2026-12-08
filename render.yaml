@@ -1,0 +1,18 @@
+# Render Blueprint specification: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: pure-math-vision-ai
+    runtime: python
+    # Live FastAPI + Pure-NumPy CLIP ViT-B/32 uses ~566 MB working set (exceeds 512 MB free/starter cap).
+    # `1c-2g` (legacy alias: `standard`) allocates 1 vCPU and 2 GB RAM.
+    plan: 1c-2g
+    healthCheckPath: /api/state
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && python scripts/setup_clip.py --warm-cache
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: CLIP_WEIGHTS_URL
+        sync: false

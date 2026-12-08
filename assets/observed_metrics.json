@@ -1,0 +1,279 @@
+{
+  "detections": {
+    "cases": [
+      {
+        "title": "Demo: cat.jpg",
+        "predicted": "cat",
+        "confidence": 0.9225,
+        "bbox": [
+          0.5,
+          0.5,
+          0.94,
+          0.94
+        ],
+        "detections": [
+          {
+            "class_name": "cat",
+            "confidence": 0.5355,
+            "bbox": {
+              "cx": 0.7857,
+              "cy": 0.5,
+              "w": 0.4286,
+              "h": 0.4286
+            }
+          }
+        ],
+        "caption": "a large brown cat in the middle center against a soft backdrop",
+        "top4": [
+          [
+            "cat",
+            0.9225
+          ],
+          [
+            "face",
+            0.0095
+          ],
+          [
+            "tiger",
+            0.0088
+          ],
+          [
+            "monitor",
+            0.0074
+          ]
+        ]
+      },
+      {
+        "title": "Demo: coffee.jpg",
+        "predicted": "coffee cup",
+        "confidence": 0.978,
+        "bbox": [
+          0.4531,
+          0.5,
+          0.9062,
+          0.94
+        ],
+        "detections": [
+          {
+            "class_name": "coffee cup",
+            "confidence": 0.8925,
+            "bbox": {
+              "cx": 0.5,
+              "cy": 0.7857,
+              "w": 0.4286,
+              "h": 0.4286
+            }
+          }
+        ],
+        "caption": "a large brown coffee cup in the middle center against a soft backdrop",
+        "top4": [
+          [
+            "coffee cup",
+            0.978
+          ],
+          [
+            "table",
+            0.0092
+          ],
+          [
+            "plate",
+            0.0031
+          ],
+          [
+            "glasses",
+            0.0029
+          ]
+        ]
+      },
+      {
+        "title": "Demo: motorcycle.jpg",
+        "predicted": "motorcycle",
+        "confidence": 0.9793,
+        "bbox": [
+          0.5,
+          0.5,
+          0.94,
+          0.94
+        ],
+        "detections": [
+          {
+            "class_name": "motorcycle",
+            "confidence": 0.4392,
+            "bbox": {
+              "cx": 0.7857,
+              "cy": 0.2143,
+              "w": 0.4286,
+              "h": 0.4286
+            }
+          }
+        ],
+        "caption": "a large white motorcycle in the middle center against a soft backdrop",
+        "top4": [
+          [
+            "motorcycle",
+            0.9793
+          ],
+          [
+            "bicycle",
+            0.0164
+          ],
+          [
+            "person",
+            0.0004
+          ],
+          [
+            "horse",
+            0.0004
+          ]
+        ]
+      },
+      {
+        "title": "Demo: photographer.jpg",
+        "predicted": "camera",
+        "confidence": 0.76,
+        "bbox": [
+          0.5,
+          0.5,
+          0.94,
+          0.94
+        ],
+        "detections": [
+          {
+            "class_name": "man",
+            "confidence": 0.1721,
+            "bbox": {
+              "cx": 0.7857,
+              "cy": 0.2143,
+              "w": 0.4286,
+              "h": 0.4286
+            }
+          }
+        ],
+        "caption": "a large white camera in the middle center against a soft backdrop",
+        "top4": [
+          [
+            "camera",
+            0.76
+          ],
+          [
+            "man",
+            0.0983
+          ],
+          [
+            "person",
+            0.0638
+          ],
+          [
+            "glasses",
+            0.0123
+          ]
+        ]
+      },
+      {
+        "title": "Multi-Object Composite",
+        "predicted": "coffee cup",
+        "confidence": 0.7446,
+        "bbox": [
+          0.5,
+          0.5,
+          0.94,
+          0.94
+        ],
+        "detections": [
+          {
+            "class_name": "cat",
+            "confidence": 0.9463,
+            "bbox": {
+              "cx": 0.575,
+              "cy": 0.425,
+              "w": 0.811,
+              "h": 0.811
+            }
+          },
+          {
+            "class_name": "coffee cup",
+            "confidence": 0.566,
+            "bbox": {
+              "cx": 0.2143,
+              "cy": 0.7857,
+              "w": 0.4286,
+              "h": 0.4286
+            }
+          }
+        ],
+        "caption": "a large orange coffee cup in the middle center against a soft backdrop",
+        "top4": [
+          [
+            "coffee cup",
+            0.7446
+          ],
+          [
+            "cat",
+            0.2538
+          ],
+          [
+            "dog",
+            0.0012
+          ],
+          [
+            "bird",
+            0.0004
+          ]
+        ]
+      }
+    ]
+  },
+  "training_final": {
+    "epoch": 50,
+    "total_epochs": 50,
+    "lr": 0.00030000000000000003,
+    "train_loss": 0.039151102351118384,
+    "train_acc": 1.0,
+    "train_iou": 0.9019681288170948,
+    "train_tok_acc": 1.0
+  },
+  "eval_res": {
+    "accuracy": 1.0,
+    "mean_iou": 0.8846,
+    "confusion_matrix": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "per_class": [
+      {
+        "class_name": "cat",
+        "support": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      },
+      {
+        "class_name": "coffee",
+        "support": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      },
+      {
+        "class_name": "motorcycle",
+        "support": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      }
+    ]
+  },
+  "max_grad_rel_error": 4.0082925580005104e-08,
+  "grad_check_count": 18,
+  "all_grad_checks_passed": true
+}

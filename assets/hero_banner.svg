@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f19"/>
+      <stop offset="50%" stop-color="#111a2e"/>
+      <stop offset="100%" stop-color="#161230"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="220" rx="18" fill="url(#bg)"/>
+  <rect x="2" y="2" width="956" height="216" rx="16" fill="none" stroke="#2a3958" stroke-width="2"/>
+
+  <!-- Animated signal pulses along top border -->
+  <circle cx="80" cy="44" r="24" fill="#38bdf8" opacity="0.16">
+    <animate attributeName="r" values="20;28;20" dur="3.2s" repeatCount="indefinite"/>
+  </circle>
+  <rect x="44" y="26" width="52" height="52" rx="14" fill="url(#accent)"/>
+  <text x="70" y="62" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" fill="#06121e">∑</text>
+
+  <text x="116" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" fill="#f8fafc">
+    Pure-Math Vision &amp; Custom Object Detection AI
+  </text>
+  <text x="116" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#94a3b8">
+    Zero PyTorch · Zero TensorFlow at Runtime · Pure NumPy Calculus + Open-Vocab CLIP ViT-B/32 + Live Web Studio
+  </text>
+
+  <!-- Animated stage pills -->
+  <g transform="translate(44, 114)" font-family="Consolas, monospace" font-size="12" font-weight="700">
+    <rect x="0" y="0" width="160" height="44" rx="10" fill="#141e33" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="80" y="18" text-anchor="middle" fill="#38bdf8">STAGE 1</text>
+    <text x="80" y="34" text-anchor="middle" fill="#e2e8f0">224×224 EXIF + Norm</text>
+
+    <line x1="162" y1="22" x2="188" y2="22" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 4">
+      <animate attributeName="stroke-dashoffset" from="16" to="0" dur="1.2s" repeatCount="indefinite"/>
+    </line>
+
+    <rect x="190" y="0" width="176" height="44" rx="10" fill="#141e33" stroke="#34d399" stroke-width="1.5"/>
+    <text x="278" y="18" text-anchor="middle" fill="#34d399">STAGE 2</text>
+    <text x="278" y="34" text-anchor="middle" fill="#e2e8f0">Pure-NumPy CLIP 7×7</text>
+
+    <line x1="368" y1="22" x2="394" y2="22" stroke="#34d399" stroke-width="2" stroke-dasharray="4 4">
+      <animate attributeName="stroke-dashoffset" from="16" to="0" dur="1.2s" repeatCount="indefinite"/>
+    </line>
+
+    <rect x="396" y="0" width="180" height="44" rx="10" fill="#141e33" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="486" y="18" text-anchor="middle" fill="#a78bfa">STAGE 3</text>
+    <text x="486" y="34" text-anchor="middle" fill="#e2e8f0">Class · Box · BPTT</text>
+
+    <line x1="578" y1="22" x2="604" y2="22" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 4">
+      <animate attributeName="stroke-dashoffset" from="16" to="0" dur="1.2s" repeatCount="indefinite"/>
+    </line>
+
+    <rect x="606" y="0" width="266" height="44" rx="10" fill="#141e33" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="739" y="18" text-anchor="middle" fill="#fbbf24">STAGE 4 &amp; 5</text>
+    <text x="739" y="34" text-anchor="middle" fill="#e2e8f0">NMS + ε=1e-5 Grad Check</text>
+  </g>
+
+  <rect x="44" y="182" width="872" height="6" rx="3" fill="#1e293b"/>
+  <rect x="44" y="182" width="260" height="6" rx="3" fill="url(#accent)">
+    <animate attributeName="x" values="44;656;44" dur="4.5s" repeatCount="indefinite"/>
+  </rect>
+</svg>

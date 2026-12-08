@@ -1,0 +1,22 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Training caches and runtime saved user projects
+data_cache/
+checkpoints/custom_projects/
+checkpoints/backbone/
+checkpoints/default_model/
+
+# Large CLIP checkpoint (>100 MB GitHub push cap unless managed via Git LFS or CLIP_WEIGHTS_URL)
+checkpoints/clip/clip_vit_b32.npz
+checkpoints/clip/ViT-B-32.pt
+*.tmp
+
+# Local scratch outputs
+artifacts_preview/
